@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-primary: 168 130 238;
+    --color-primary-50: 250 245 255;
+    --color-primary-100: 243 232 255;
+    --color-primary-200: 233 213 255;
+    --color-primary-300: 216 180 254;
+    --color-primary-400: 203 166 247;
+    --color-primary-500: 168 130 238;
+    --color-primary-600: 147 97 224;
+    --color-primary-700: 124 58 202;
+    --color-primary-800: 101 42 168;
+    --color-primary-900: 76 29 149;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body, #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Roboto', 'Noto Sans SC', sans-serif;
+  }
+}
+
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 10px);
+}
+
+@keyframes ambient-aurora-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.12);
+    opacity: 1;
+  }
+}
+
+.ambient-aurora-layer {
+  animation: ambient-aurora-drift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes disc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-disc {
+  animation: disc-spin 18s linear infinite;
+}
+
+.animate-disc-paused {
+  animation-play-state: paused;
+}
