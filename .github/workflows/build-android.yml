@@ -1,0 +1,76 @@
+name: Build Sollin Music Android APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore binary Android assets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile
+
+          archive = Path('Sollin-Music-Android-Project.zip')
+          prefix = 'Sollin-Music-Android/'
+          restored = 0
+          with zipfile.ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  name = info.filename
+                  if not name.startswith(prefix) or info.is_dir():
+                      continue
+                  rel = PurePosixPath(name[len(prefix):])
+                  is_png = rel.suffix.lower() == '.png' and str(rel).startswith('android/app/src/main/res/')
+                  is_wrapper = str(rel) == 'android/gradle/wrapper/gradle-wrapper.jar'
+                  if not (is_png or is_wrapper):
+                      continue
+                  if rel.is_absolute() or '..' in rel.parts:
+                      raise ValueError(f'Unsafe path in archive: {name}')
+                  target = Path(*rel.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(zf.read(info))
+                  restored += 1
+          print(f'Restored {restored} binary Android assets from {archive}')
+          if restored == 0:
+              raise SystemExit('No binary Android assets were restored')
+          PY
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & build web
+        run: |
+          npm install
+          npm run build
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Sollin Music APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sollin-Music-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
